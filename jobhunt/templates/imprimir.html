@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>{{ titulo }}</title>
+  <style>
+    @page { size: A4; margin: 16mm 18mm; }
+    body { font: 10.5pt/1.45 "Segoe UI", system-ui, sans-serif; color: #1b1f24; max-width: 180mm; margin: 24px auto; }
+    h1 { font-size: 20pt; margin: 0 0 2px; letter-spacing: -0.01em; }
+    h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: .08em; color: #2a5bd7;
+         border-bottom: 1px solid #d6dbe3; padding-bottom: 3px; margin: 16px 0 6px; }
+    h3 { font-size: 10.5pt; margin: 10px 0 2px; }
+    p, li { margin: 2px 0; }
+    ul { padding-left: 16px; }
+    .hint { font: 12px system-ui; color: #666; background: #f3f5f8; padding: 8px 12px; border-radius: 6px; }
+    @media print { .hint { display: none; } body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <p class="hint">Ctrl+P → «Guardar como PDF». Este aviso no sale en la impresión.</p>
+  {{ html | safe }}
+</body>
+</html>

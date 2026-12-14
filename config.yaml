@@ -1,0 +1,194 @@
+# Qué buscar en LinkedIn. Cada búsqueda se lanza por separado y los resultados se juntan sin duplicados.
+# Ejemplo centrado en Europa: cámbialo por tus puestos y países.
+busquedas:
+  # --- Suiza (primera opción) ---
+  - keywords: "Forward Deployed Engineer"
+    ubicacion: "Switzerland"
+  - keywords: "AI Solutions Engineer"
+    ubicacion: "Switzerland"
+  - keywords: "Applied AI Engineer"
+    ubicacion: "Switzerland"
+  - keywords: "AI Engineer LLM"
+    ubicacion: "Switzerland"
+  - keywords: "Generative AI Engineer"
+    ubicacion: "Switzerland"
+  - keywords: "AI Developer"
+    ubicacion: "Switzerland"
+  - keywords: "AI Deployment Strategist"
+    ubicacion: "Switzerland"
+  - keywords: "Solutions Architect AI"
+    ubicacion: "Switzerland"
+  # --- Resto de Europa con mejores sueldos y condiciones ---
+  - keywords: "Forward Deployed Engineer"
+    ubicacion: "Netherlands"
+  - keywords: "AI Solutions Engineer"
+    ubicacion: "Netherlands"
+  - keywords: "Applied AI Engineer"
+    ubicacion: "Netherlands"
+  - keywords: "Forward Deployed Engineer"
+    ubicacion: "Denmark"
+  - keywords: "AI Solutions Engineer"
+    ubicacion: "Denmark"
+  - keywords: "Applied AI Engineer"
+    ubicacion: "Denmark"
+  - keywords: "Forward Deployed Engineer"
+    ubicacion: "Norway"
+  - keywords: "AI Solutions Engineer"
+    ubicacion: "Norway"
+  - keywords: "Applied AI Engineer"
+    ubicacion: "Norway"
+  - keywords: "Forward Deployed Engineer"
+    ubicacion: "Sweden"
+  - keywords: "AI Solutions Engineer"
+    ubicacion: "Sweden"
+  - keywords: "Applied AI Engineer"
+    ubicacion: "Sweden"
+  - keywords: "Forward Deployed Engineer"
+    ubicacion: "Luxembourg"
+  - keywords: "AI Solutions Engineer"
+    ubicacion: "Luxembourg"
+  - keywords: "Applied AI Engineer"
+    ubicacion: "Luxembourg"
+  - keywords: "Forward Deployed Engineer"
+    ubicacion: "Ireland"
+  - keywords: "AI Solutions Engineer"
+    ubicacion: "Ireland"
+  - keywords: "Applied AI Engineer"
+    ubicacion: "Ireland"
+  - keywords: "Forward Deployed Engineer"
+    ubicacion: "Austria"
+  - keywords: "AI Solutions Engineer"
+    ubicacion: "Austria"
+  - keywords: "Applied AI Engineer"
+    ubicacion: "Austria"
+  - keywords: "Forward Deployed Engineer"
+    ubicacion: "Belgium"
+  - keywords: "AI Solutions Engineer"
+    ubicacion: "Belgium"
+  - keywords: "Applied AI Engineer"
+    ubicacion: "Belgium"
+  # --- España ---
+  - keywords: "Forward Deployed Engineer"
+    ubicacion: "Spain"
+
+# Empresas cuyo portal de empleo se consulta directamente, sin pasar por LinkedIn. Muchas ofertas de FDE en
+# laboratorios de IA salen aquí antes (o solo aquí). Se quedan las que encajen con «titulos» y «ubicaciones».
+empresas:
+  titulos: "forward[- ]deployed|deployment (strategist|engineer)|deployed ai|applied ai|ai (solutions|deployment)|solutions? (engineer|architect)|\\bai engineer|\\bai developer|gen(erative)? ?ai|\\bllms?\\b|customer engineer"
+  # Se queda si la ubicación encaja con «ubicaciones», o si es remota para toda Europa/EMEA o sin país.
+  # (Un remoto ligado a otro país, p. ej. «Remote - France», suele exigir residir allí.)
+  ubicaciones: "switzerland|schweiz|suisse|svizzera|z[uü]rich|gen[eè]v|genf|basel|lausanne|\\bberne?\\b|\\bzug\\b|lugano|winterthur|st\\.? ?gallen|suiza|ginebra|basilea|lausana\
+    |netherlands|nederland|pa[ií]ses bajos|amsterdam|rotterdam|utrecht|eindhoven|the hague|den haag\
+    |denmark|danmark|dinamarca|copenhagen|copenhague|k[øo]benhavn|aarhus|norway|norge|noruega|\\boslo\\b|sweden|sverige|suecia|stockholm|estocolmo|gothenburg|g[öo]teborg|malm[öo]\
+    |luxembourg|luxemburgo|(?<!northern )ireland|irlanda|dublin(?!, ?(ca|oh|ohio|california)\\b)|\\bcork\\b|galway\
+    |austria|[öo]sterreich|vienna(?!, ?(va|virginia)\\b)|viena|\\bwien\\b|graz|salzburg|belgium|belgi[ëe]|belgique|b[eé]lgica|bruss?els?|bruselas|bruxelles|antwerp|ghent\
+    |spain|españa|madrid|barcelona|valencia(?!, ?(ca|california)\\b)|m[áa]laga|bilbao|sevill[ae]"
+  remoto: "remote|remoto|anywhere|worldwide"
+  remoto_regiones: 'europe|emea|\beu\b|global|worldwide|anywhere'
+  # Workday y SmartRecruiters no dan el listado completo: se buscan estos términos.
+  terminos: ["forward deployed", "applied ai", "solutions engineer", "deployment strategist"]
+  lista:
+    # Prioritarias: se preparan y envían antes. «.» en ubicaciones_extra = vale cualquier ubicación.
+    - nombre: OpenAI
+      ats: ashby
+      slug: openai
+      prioritaria: true
+      ubicaciones_extra: "."
+      titulos_extra: &tecnicos "technical (success|deployment)|deployment lead|delivery lead|value engineer"
+      max_envios: 5          # OpenAI solo admite 5 candidaturas cada 180 días
+      dias_envios: 180
+    - nombre: Anthropic
+      ats: greenhouse
+      slug: anthropic
+      prioritaria: true
+      ubicaciones_extra: "."
+      titulos_extra: *tecnicos
+      max_envios: 5
+      dias_envios: 180
+    - {nombre: Cohere, ats: ashby, slug: cohere}
+    - {nombre: ElevenLabs, ats: ashby, slug: elevenlabs}
+    - {nombre: Palantir Technologies, ats: lever, slug: palantir}
+    - {nombre: Databricks, ats: greenhouse, slug: databricks}
+    - {nombre: Scale AI, ats: greenhouse, slug: scaleai}
+    - {nombre: n8n, ats: ashby, slug: n8n}
+    - {nombre: Decagon, ats: ashby, slug: decagon}
+    - {nombre: Lovable, ats: ashby, slug: lovable}
+    - {nombre: Tavily, ats: greenhouse, slug: tavily}
+    - {nombre: Helsing, ats: greenhouse, slug: helsing}
+    - {nombre: Dust, ats: ashby, slug: dust}
+    - {nombre: Legora, ats: ashby, slug: legora}
+    - {nombre: Writer, ats: ashby, slug: writer}
+    - {nombre: Synthesia, ats: ashby, slug: synthesia}
+    - {nombre: Snowflake, ats: ashby, slug: snowflake}
+    - {nombre: Harvey, ats: ashby, slug: harvey}
+    - {nombre: Salesforce, ats: workday, slug: salesforce.wd12/External_Career_Site}
+    - {nombre: ServiceNow, ats: smartrecruiters, slug: servicenow}
+    # Suiza
+    - {nombre: DeepJudge, ats: ashby, slug: deepjudge}
+    - {nombre: Sonar, ats: lever, slug: sonarsource}
+    # Europa: con ofertas en Países Bajos, Irlanda, Nórdicos, Bélgica o España (comprobado 2026-12-10)
+    - {nombre: MongoDB, ats: greenhouse, slug: mongodb}
+    - {nombre: Celonis, ats: greenhouse, slug: celonis}
+    - {nombre: Elastic, ats: greenhouse, slug: elastic}
+    - {nombre: Grafana Labs, ats: greenhouse, slug: grafanalabs}
+    - {nombre: Stripe, ats: greenhouse, slug: stripe}
+    - {nombre: Intercom, ats: greenhouse, slug: intercom}
+    - {nombre: GitLab, ats: greenhouse, slug: gitlab}
+    - {nombre: Adyen, ats: greenhouse, slug: adyen}
+    - {nombre: Notion, ats: ashby, slug: notion}
+    - {nombre: Quantexa, ats: ashby, slug: quantexa}
+    - {nombre: Modal, ats: ashby, slug: modal}
+    - {nombre: Omni, ats: ashby, slug: omni}
+    - {nombre: Cognite, ats: greenhouse, slug: cognite}
+    - {nombre: Mollie, ats: ashby, slug: mollie}
+    # IA e infraestructura con muchos puestos de soluciones; se quedan solo los de tus países o remoto Europa
+    - {nombre: Cloudflare, ats: greenhouse, slug: cloudflare}
+    - {nombre: Glean, ats: greenhouse, slug: gleanwork}
+    - {nombre: Cognition, ats: ashby, slug: cognition}
+    - {nombre: Perplexity, ats: ashby, slug: perplexity}
+    - {nombre: Datadog, ats: greenhouse, slug: datadog}
+    - {nombre: Supabase, ats: ashby, slug: supabase}
+    - {nombre: Temporal, ats: ashby, slug: temporal}
+    - {nombre: Neo4j, ats: greenhouse, slug: neo4j}
+    - {nombre: Exa, ats: ashby, slug: exa}
+    - {nombre: Baseten, ats: ashby, slug: baseten}
+
+filtros:
+  dias: 7                  # solo ofertas publicadas en los últimos N días
+  max_por_busqueda: 50     # tope de resultados por búsqueda
+  # Niveles de LinkedIn: 2 junior, 3 associate, 4 mid-senior, 5 director, 6 executive. Vacío = todos.
+  experiencia: [3, 4, 5]
+  # Se descartan antes de puntuar si el título contiene alguna de estas palabras (sin distinguir mayúsculas).
+  # Ofertas de LinkedIn en estos países se descartan, salvo que sean de una empresa prioritaria.
+  excluir_ubicacion: ["alemania", "germany", "deutschland"]
+  excluir_titulo: ["intern", "internship", "becario", "prácticas", "praktikum", "werkstudent", "phd"]
+
+ia:
+  modelo: "claude-opus-5-5"
+  esfuerzo_puntuacion: "low"     # puntuar muchas ofertas: barato y rápido
+  esfuerzo_documentos: "high"    # CV y carta: más cuidado
+  destacar_desde: 70             # nota mínima para marcar una oferta como recomendada
+
+# Envío automático de candidaturas (Ashby, Greenhouse y Lever).
+# Flujo: preparar (Claude lee el formulario y propone respuestas) → tú apruebas → se envían con un navegador real.
+envio:
+  nota_minima: 0             # 0 = se preparan todas; sube el número para filtrar por encaje
+  # auto_aprobar_desde: 85   # opcional: aprueba solas las de esa nota o más. Sin esto, apruebas tú cada una.
+  max_diarias: 25            # tope de envíos al día
+  confirmar_espana: false    # true = no se envía nada en España sin añadir el id a «espana_aprobadas»
+  espana_aprobadas: []
+  max_por_empresa: 3         # por empresa cada 90 días; se envían antes las de mejor nota
+  dias_por_empresa: 90
+  pausa_min_seg: 40          # pausa entre envíos
+  pausa_max_seg: 110
+  navegador_visible: true    # ves lo que hace; si sale un CAPTCHA, lo resuelves tú en esa ventana
+  espera_captcha_seg: 300
+  cv_adaptado: true          # false = adjunta siempre perfil/cv.pdf
+  ats: [ashby, greenhouse, lever, teamtailor, personio]
+
+seguimiento:
+  dias_hasta_recordatorio: 7     # tras aplicar, avisar si no hay noticias en N días
+
+linkedin:
+  pausa_min_seg: 3.0             # pausa entre peticiones para no saturar LinkedIn
+  pausa_max_seg: 6.0

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import score_badge, empresa %}
+{% block title %}Candidaturas{% endblock %}
+{% block content %}
+<div class="row-between">
+  <h1>Candidaturas</h1>
+  <form method="post" action="/anadir" class="add">
+    <input type="url" name="enlace" placeholder="Añadir oferta por enlace (LinkedIn o web de la empresa)" required>
+    <button class="btn small">Añadir</button>
+  </form>
+</div>
+
+{% if entrevistas or pendientes %}
+<section class="followups">
+  {% if entrevistas %}<h2>Próximas entrevistas</h2>
+  {% for j in entrevistas %}
+  <div class="fu"><strong>{{ j.entrevista_at[:16].replace('T', ' · ') }}</strong>
+    <a href="/oferta/{{ j.id }}">{{ j.company }} · {{ j.title }}</a>
+    {% if j.contacto %}<span class="muted small">con {{ j.contacto }}</span>{% endif %}</div>
+  {% endfor %}{% endif %}
+  {% if pendientes %}<h2>Te toca a ti</h2>
+  {% for j in pendientes %}
+  <div class="fu"><a href="/oferta/{{ j.id }}"><strong>{{ j.company }}</strong> · {{ j.title }}</a>
+    <span>{{ j.pendiente }}</span>
+    {% if j.correo_url %}<a class="small" target="_blank" rel="noopener" href="{{ j.correo_url }}">Abrir el correo</a>{% endif %}
+    <form method="post" action="/oferta/{{ j.id }}/hecho"><button class="btn ghost small">Hecho</button></form></div>
+  {% endfor %}{% endif %}
+</section>
+{% endif %}
+
+<div class="board">
+  {% for c in cols %}
+  <section class="column">
+    <h2>{{ etiquetas[c] }} <span class="count">{{ board[c] | length }}</span></h2>
+    {% for j in board[c] %}
+      {% set due = j.next_action_at and j.next_action_at <= today %}
+      <article class="bcard {{ 'due' if due }}">
+        <div class="row-between">
+          <a href="/oferta/{{ j.id }}" class="title">{{ j.title }}</a>
+          {{ score_badge(j, cfg) }}
+        </div>
+        <div class="meta"><strong>{{ empresa(j, cfg) }}</strong></div>
+        {% if j.applied_at %}<div class="muted small">Aplicada {{ j.applied_at }}</div>{% endif %}
+        {% if j.entrevista_at %}<div class="small"><strong>Entrevista {{ j.entrevista_at[:16].replace('T', ' ') }}</strong></div>{% endif %}
+        {% if j.correo_resumen %}<div class="muted small" title="{{ j.correo_resumen }}">✉ {{ (j.correo_at or '')[:10] }} · {{ j.correo_resumen | truncate(70) }}</div>{% endif %}
+        {% if j.pendiente %}<div class="small due-text">Te toca: {{ j.pendiente | truncate(70) }}</div>{% endif %}
+        {% if j.next_action_at %}<div class="small {{ 'due-text' if due else 'muted' }}">Seguimiento {{ j.next_action_at }}</div>{% endif %}
+        <form method="post" action="/oferta/{{ j.id }}/estado" class="move">
+          <input type="hidden" name="volver" value="/tablero">
+          <select name="estado" onchange="this.form.submit()">
+            {% for s in estados %}<option value="{{ s }}" {{ 'selected' if s == j.status }}>{{ etiquetas[s] }}</option>{% endfor %}
+          </select>
+        </form>
+      </article>
+    {% else %}
+      <p class="muted small">Nada aquí todavía.</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% from "_macros.html" import score_badge %}
+{% block title %}Envíos · Búsqueda de trabajo{% endblock %}
+{% block content %}
+
+<div class="row-between">
+  <h1>Envío automático</h1>
+  <div class="muted small">Hoy: {{ hoy_enviadas }}/{{ cfg.envio.max_diarias }} enviadas · máx. {{ cfg.envio.max_por_empresa }} por empresa cada {{ cfg.envio.dias_por_empresa }} días</div>
+</div>
+
+{% if eprog.running %}
+  <p class="note"><span class="spinner"></span> <span id="env-msg">{{ eprog.message or 'Trabajando…' }}</span></p>
+  <script>
+    const ep = setInterval(async () => {
+      const r = await fetch('/api/envio').then(r => r.json());
+      document.getElementById('env-msg').textContent = r.message || 'Trabajando…';
+      if (!r.running) { clearInterval(ep); location.reload(); }
+    }, 2000);
+  </script>
+{% elif eprog.stats or eprog.errors %}
+  <p class="note">Última tanda: {{ eprog.summary() }}{% for e in eprog.errors %}<br><span class="small">{{ e }}</span>{% endfor %}</p>
+{% endif %}
+
+<section class="card">
+  <div class="row-between">
+    <h2>1 · Preparar</h2>
+    <form method="post" action="/envios/preparar" class="inline">
+      <input type="number" name="maximo" value="20" min="1" max="200" class="num">
+      <button class="btn primary" {{ 'disabled' if eprog.running or not cfg.ia_disponible }}>Preparar las mejores</button>
+    </form>
+  </div>
+  <p class="muted small">{{ candidatas | length }} ofertas con nota ≥ {{ cfg.envio.nota_minima }} en {{ cfg.envio.ats | join(', ') }} sin preparar.
+    Claude lee cada formulario (sin rellenarlo), adapta CV y carta si no existen y propone una respuesta por campo.</p>
+  {% if not cfg.ia_disponible %}<p class="note small">Sin clave de API este botón no funciona: escribe <code>/preparar</code> en Claude Code y hará lo mismo. Aprobar y enviar sí se hace desde aquí.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>2 · Te necesitan ({{ necesitan | length }})</h2>
+  {% if necesitan %}
+  <p class="muted small">Preguntas que tu perfil no responde. Contesta una vez: la respuesta se guarda y se reutiliza en todas las candidaturas.</p>
+  {% for j in necesitan %}
+    <details class="doc" {{ 'open' if loop.first }}>
+      <summary>{{ score_badge(j, cfg) }} <strong>{{ j.company }}</strong> · {{ j.title }}
+        <span class="muted small">· {{ faltas[j.id] | length }} pendiente(s)</span></summary>
+      <form method="post" action="/envios/{{ j.id }}/responder" class="answers">
+        {% for p in faltas[j.id] %}
+          <label><span>{{ p.etiqueta }}{% if p.comentario %}<span class="muted small"> — {{ p.comentario }}</span>{% endif %}</span>
+          {% if p.opciones %}
+            <select name="r::{{ p.clave }}"><option value="">—</option>
+              {% for o in p.opciones %}<option>{{ o }}</option>{% endfor %}</select>
+          {% elif p.tipo == 'parrafo' %}
+            <textarea name="r::{{ p.clave }}" rows="3"></textarea>
+          {% else %}
+            <input type="text" name="r::{{ p.clave }}">
+          {% endif %}</label>
+        {% endfor %}
+        <button class="btn small primary">Guardar respuestas</button>
+        <a class="btn ghost small" href="/oferta/{{ j.id }}">Ver la oferta</a>
+      </form>
+    </details>
+  {% endfor %}
+  {% else %}<p class="muted">Nada pendiente.</p>{% endif %}
+</section>
+
+<section class="card">
+  <form method="post" action="/envios/aprobar">
+    <div class="row-between">
+      <h2>3 · Listas para tu visto bueno ({{ listas | length }})</h2>
+      {% if listas %}<div>
+        <button class="btn small" name="todas" value="0">Aprobar seleccionadas</button>
+        <button class="btn small primary" name="todas" value="1">Aprobar todas</button></div>{% endif %}
+    </div>
+    {% if listas %}
+    <table class="reqs envios">
+      <thead><tr><th></th><th>Nota</th><th>Oferta</th><th>Respuestas</th></tr></thead>
+      <tbody>
+      {% for j in listas %}
+        <tr><td><input type="checkbox" name="ids" value="{{ j.id }}"></td><td>{{ score_badge(j, cfg) }}</td>
+          <td><a href="/oferta/{{ j.id }}#envio"><strong>{{ j.company }}</strong> · {{ j.title }}</a><div class="muted small">{{ j.location }} · {{ j.ats }}</div></td>
+          <td class="small">{{ resumen[j.id] }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted small">Revisa en cada oferta lo que se va a contestar («Envío automático») antes de aprobar.</p>
+    {% else %}<p class="muted">Nada esperando aprobación.</p>{% endif %}
+  </form>
+</section>
+
+<section class="card">
+  <div class="row-between">
+    <h2>4 · En cola ({{ cola | length }})</h2>
+    {% if cola %}<div class="inline">
+      <form method="post" action="/envios/enviar"><input type="hidden" name="prueba" value="1">
+        <button class="btn small" {{ 'disabled' if eprog.running }}>Probar sin enviar</button></form>
+      <form method="post" action="/envios/enviar" onsubmit="return confirm('Se van a enviar {{ cola | length }} candidaturas (con el tope diario). ¿Seguro?')">
+        <button class="btn small primary" {{ 'disabled' if eprog.running }}>Enviar ahora</button></form>
+    </div>{% endif %}
+  </div>
+  {% for j in cola %}
+    <div class="fu"><a href="/oferta/{{ j.id }}#envio"><strong>{{ j.company }}</strong> · {{ j.title }}</a>
+      <span class="muted small">{{ j.envio_detalle }}</span>
+      <form method="post" action="/envios/{{ j.id }}/quitar"><button class="btn ghost small">Quitar</button></form></div>
+  {% else %}<p class="muted">Cola vacía.</p>{% endfor %}
+  <p class="muted small">Orden de envío: Suiza y empresas prioritarias (★) primero; dentro, las más recientes y, a igual antigüedad, mejor nota.
+    {% if cfg.envio.navegador_visible %}Se abre un navegador: si una web pide un CAPTCHA, resuélvelo ahí y el envío sigue solo.{% else %}Con el navegador oculto, una oferta con CAPTCHA se aparta en «Con problemas».{% endif %}</p>
+</section>
+
+{% if dudosas %}
+<section class="card">
+  <h2>Sin confirmar ({{ dudosas | length }})</h2>
+  <p class="muted small">Se pulsó «Enviar» pero no apareció la confirmación. Mira si te ha llegado el correo de la empresa antes de decidir: reenviar a ciegas puede duplicar la candidatura.</p>
+  {% for j in dudosas %}
+    <div class="fu"><a href="/oferta/{{ j.id }}#envio"><strong>{{ j.company }}</strong> · {{ j.title }}</a>
+      <span class="muted small">{{ j.envio_detalle }}</span>
+      <form method="post" action="/envios/{{ j.id }}/confirmar" class="inline">
+        <button class="btn small" name="llego" value="si">Sí llegó</button>
+        <button class="btn ghost small" name="llego" value="no">No llegó</button></form></div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if fallidas %}
+<section class="card">
+  <h2>Con problemas ({{ fallidas | length }})</h2>
+  {% for j in fallidas %}
+    <div class="fu"><a href="/oferta/{{ j.id }}#envio"><strong>{{ j.company }}</strong> · {{ j.title }}</a>
+      <span class="tag warn">{{ j.envio_estado }}</span> <span class="muted small">{{ j.envio_detalle }}</span>
+      {% if cfg.ia_disponible %}<form method="post" action="/envios/{{ j.id }}/preparar"><button class="btn ghost small">Volver a preparar</button></form>
+      {% else %}<span class="muted small">En Claude Code: <code>/preparar {{ j.id }}</code></span>{% endif %}
+      <form method="post" action="/envios/{{ j.id }}/quitar"><button class="btn ghost small">Quitar</button></form></div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Enviadas ({{ enviadas | length }})</h2>
+  {% for j in enviadas[:50] %}
+    <div class="fu"><a href="/oferta/{{ j.id }}"><strong>{{ j.company }}</strong> · {{ j.title }}</a>
+      <span class="muted small">{{ (j.envio_at or '')[:16].replace('T', ' ') }}</span></div>
+  {% else %}<p class="muted">Todavía ninguna.</p>{% endfor %}
+</section>
+
+<section class="card">
+  <h2>Tus respuestas guardadas ({{ guardadas | length }})</h2>
+  {% for preg, resp in guardadas.items() %}
+    <div class="fu"><span><strong>{{ preg }}</strong> → {{ resp }}</span>
+      <form method="post" action="/envios/olvidar"><input type="hidden" name="pregunta" value="{{ preg }}">
+        <button class="btn ghost small">Olvidar</button></form></div>
+  {% else %}<p class="muted">Aún no has contestado ninguna.</p>{% endfor %}
+</section>
+{% endblock %}

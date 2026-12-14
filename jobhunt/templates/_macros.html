@@ -1,0 +1,23 @@
+{% macro score_badge(job, cfg) -%}
+  {% if job.score is not none %}
+    <span class="score {{ 'hi' if job.score >= cfg.destacar_desde else ('mid' if job.score >= 55 else 'lo') }}"
+          title="{{ job.score_json.resumen if job.score_json else '' }}">{{ job.score }}</span>
+  {% else %}
+    <span class="score none" title="Sin puntuar">–</span>
+  {% endif %}
+{%- endmacro %}
+
+{% macro ats_badge(job) -%}
+  {% if job.ats and job.ats != 'manual' %}
+    <span class="tag ok" title="Encontrada en la web de la empresa ({{ (job.ats_match * 100) | round | int }}% de coincidencia)">web empresa · {{ job.ats }}</span>
+  {% elif job.offsite %}
+    <span class="tag" title="LinkedIn manda a la web de la empresa, pero no la hemos localizado">web externa</span>
+  {% elif job.enriched_at %}
+    <span class="tag" title="Se aplica desde LinkedIn">LinkedIn</span>
+  {% endif %}
+  {% if job.source == 'ats' %}<span class="tag" title="Encontrada en el portal de una empresa vigilada">empresa vigilada</span>{% endif %}
+  {% if job.closed_at %}<span class="tag closed" title="Detectado {{ job.closed_at[:10] }}">cerrada</span>{% endif %}
+  {% if job.reposts %}<span class="tag warn" title="LinkedIn la ha vuelto a publicar: puede ser difícil de cubrir o una oferta fantasma">republicada ×{{ job.reposts }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro empresa(j, cfg) %}{% if (j.company or '') | lower in cfg.prioritarias %}<span class="star" title="Empresa prioritaria">★</span> {% endif %}{{ j.company }}{% endmacro %}

@@ -1,0 +1,29 @@
+<!doctype html><html><body>
+<button type="button" class="btn">Apply</button>
+<form id="f" onsubmit="return false">
+<div class="text-input-wrapper"><div class="input-wrapper"><label id="first_name-label" for="first_name" class="label">First Name<span>*</span></label><input id="first_name" class="input" aria-required="true" type="text"></div></div>
+<div class="text-input-wrapper"><div class="input-wrapper"><label id="email-label" for="email" class="label">Email<span>*</span></label><input id="email" class="input" aria-required="true" type="text"></div></div>
+<div class="file-upload"><div class="label upload-label">Resume/CV<span>*</span></div><button type="button" class="btn">Attach</button><input id="resume" type="file" class="visually-hidden" style="position:absolute;opacity:0"></div>
+<div class="select"><label id="question_1-label" for="question_1" class="label select__label">Do you require visa sponsorship?<span>*</span></label>
+  <div class="select__control"><input class="select__input" id="question_1" type="text" role="combobox" aria-labelledby="question_1-label" aria-required="true"><input class="remix-css-requiredInput" required style="opacity:0"></div><div id="menu_1"></div></div>
+<div class="text-input-wrapper"><div class="input-wrapper"><label id="question_2-label" for="question_2" class="label">Why us?<span>*</span></label><textarea id="question_2" class="input" aria-required="true"></textarea></div></div>
+<div class="text-input-wrapper"><div class="input-wrapper"><label id="question_3-label" for="question_3" class="label">Website</label><input id="question_3" class="input" type="text"></div></div>
+<fieldset><legend class="label">Which tools have you used?</legend>
+  <label><input type="checkbox" name="tools" value="a"> Python</label><label><input type="checkbox" name="tools" value="b"> SQL</label><label><input type="checkbox" name="tools" value="c"> Rust</label></fieldset>
+<button type="submit" class="btn" id="go">Submit application</button><p id="err"></p>
+</form>
+<script>
+const q1 = document.getElementById('question_1'), m1 = document.getElementById('menu_1'); let sel = '';
+const show = () => { m1.innerHTML = '<div role="listbox">' + ['Yes', 'No'].filter(o => o.toLowerCase().includes(q1.value.toLowerCase())).map(o => `<div role="option">${o}</div>`).join('') + '</div>'; };
+q1.onclick = show; q1.oninput = show;
+q1.onkeydown = e => { if (e.key === 'Escape') m1.innerHTML = ''; };
+m1.onclick = e => { sel = e.target.innerText; q1.value = ''; m1.innerHTML = ''; };
+document.getElementById('go').onclick = () => {
+  const file = document.getElementById('resume').files[0];
+  if (!sel || !file || !document.getElementById('question_2').value) { document.getElementById('err').innerHTML = '<span class="error">Select an option</span>'; return; }
+  window.__sent = { first: document.getElementById('first_name').value, email: document.getElementById('email').value, file: file.name, visa: sel,
+    why: document.getElementById('question_2').value, web: document.getElementById('question_3').value,
+    tools: [...document.querySelectorAll('input[name=tools]:checked')].map(x => x.value) };
+  document.body.innerHTML = '<h1>Thank you for applying.</h1><pre id="sent">' + JSON.stringify(window.__sent) + '</pre>';
+};
+</script></body></html>

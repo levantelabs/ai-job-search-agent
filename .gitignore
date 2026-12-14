@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secretos y datos personales: nunca al repo
+.env
+data/
+perfil/*
+!perfil/perfil.example.md

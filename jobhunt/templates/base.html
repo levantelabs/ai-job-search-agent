@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Búsqueda de trabajo{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">Búsqueda<span>FDE · IA</span></a>
+  <nav>
+    <a href="/" class="{{ 'on' if request.url.path == '/' }}">Ofertas</a>
+    <a href="/tablero" class="{{ 'on' if request.url.path == '/tablero' }}">Candidaturas</a>
+    <a href="/envios" class="{{ 'on' if request.url.path == '/envios' }}">Envíos</a>
+  </nav>
+  <div class="run" id="run">
+    {% if progress.running %}
+      <span class="spinner"></span><span id="run-msg">{{ progress.message or 'Buscando…' }}</span>
+    {% else %}
+      <span class="muted small" id="run-msg">
+        {% if last_run %}Última búsqueda: {{ last_run['started_at'][:16].replace('T', ' ') }}{% else %}Aún no has buscado{% endif %}
+      </span>
+      <form method="post" action="/buscar"><button class="btn primary">Buscar ahora</button></form>
+    {% endif %}
+  </div>
+</header>
+
+{% if not cfg.ia_disponible or not perfil_ok %}
+<div class="banner warn">
+  {% if not cfg.ia_disponible %}Modo sin clave de API: la nota, el CV adaptado y los formularios los prepara Claude Code. Escribe <code>/puntuar</code> o <code>/preparar</code> allí.{% endif %}
+  {% if not perfil_ok %}Falta <code>perfil/perfil.md</code>: se está usando el perfil de ejemplo.{% endif %}
+</div>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<script>
+  // Mientras haya una búsqueda en curso, refrescar el estado y recargar al terminar.
+  {% if progress.running %}
+  const poll = setInterval(async () => {
+    const r = await fetch('/api/progreso').then(r => r.json());
+    document.getElementById('run-msg').textContent = r.message || 'Buscando…';
+    if (!r.running) { clearInterval(poll); location.reload(); }
+  }, 2000);
+  {% endif %}
+</script>
+</body>
+</html>

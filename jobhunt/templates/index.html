@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import score_badge, ats_badge, empresa %}
+{% block content %}
+
+{% if follow_ups %}
+<section class="followups">
+  <h2>Toca hacer seguimiento</h2>
+  {% for j in follow_ups %}
+  <div class="fu">
+    <a href="/oferta/{{ j.id }}"><strong>{{ j.company }}</strong> · {{ j.title }}</a>
+    <span class="muted small">{{ etiquetas[j.status] }} desde {{ j.applied_at or j.updated_at[:10] }}</span>
+    <form method="post" action="/oferta/{{ j.id }}/posponer">
+      <input type="hidden" name="dias" value="7"><input type="hidden" name="volver" value="/">
+      <button class="btn ghost small">Hecho, recordar en 7 días</button>
+    </form>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<div class="toolbar">
+  <div class="tabs">
+    {% set tabs = [('recomendadas', 'Recomendadas'), ('activas', 'Todas'), ('sin-puntuar', 'Sin puntuar'),
+                   ('interesante', 'Interesantes'), ('descartada', 'Descartadas')] %}
+    {% for key, label in tabs %}
+      <a href="/?vista={{ key }}&q={{ q }}&orden={{ orden }}" class="{{ 'on' if vista == key }}">{{ label }}
+        {% if key in counts %}<span class="count">{{ counts[key] }}</span>{% endif %}</a>
+    {% endfor %}
+  </div>
+  <form class="filters" method="get" action="/">
+    <input type="hidden" name="vista" value="{{ vista }}">
+    <input type="search" name="q" value="{{ q }}" placeholder="Empresa, puesto o ciudad">
+    <select name="orden" onchange="this.form.submit()">
+      <option value="score" {{ 'selected' if orden == 'score' }}>Mejor nota</option>
+      <option value="fecha" {{ 'selected' if orden == 'fecha' }}>Más recientes</option>
+    </select>
+  </form>
+</div>
+
+{% if vista == 'recomendadas' %}
+<p class="muted small">Ofertas nuevas o marcadas como interesantes con nota ≥ {{ cfg.destacar_desde }}.</p>
+{% endif %}
+
+{% if not jobs %}
+  <div class="empty">
+    {% if not last_run %}Pulsa <strong>Buscar ahora</strong> para lanzar la primera búsqueda.
+    {% else %}No hay ofertas en esta vista.{% endif %}
+  </div>
+{% endif %}
+
+<ul class="jobs">
+{% for j in jobs %}
+  <li class="job {{ j.status }}">
+    {{ score_badge(j, cfg) }}
+    <div class="main">
+      <a class="title" href="/oferta/{{ j.id }}">{{ j.title }}</a>
+      <div class="meta">
+        <strong>{{ empresa(j, cfg) }}</strong> · {{ j.location }}
+        {% if j.posted_at %}· {{ j.posted_at }}{% endif %}
+        {% if j.applicants %}· {{ j.applicants }}{% endif %}
+      </div>
+      {% if j.score_json %}<p class="why">{{ j.score_json.resumen }}</p>{% endif %}
+      <div class="tags">
+        {{ ats_badge(j) }}
+        {% if j.score_json %}
+          <span class="tag v-{{ j.score_json.veredicto.replace(' ', '-') }}">{{ j.score_json.veredicto }}</span>
+          {% if j.score_json.modalidad %}<span class="tag">{{ j.score_json.modalidad }}</span>{% endif %}
+          {% if j.score_json.salario %}<span class="tag">{{ j.score_json.salario }}</span>{% endif %}
+        {% endif %}
+        {% if j.status != 'nueva' %}<span class="tag st">{{ etiquetas[j.status] }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="actions">
+      {% if j.status == 'nueva' %}
+      <form method="post" action="/oferta/{{ j.id }}/estado">
+        <input type="hidden" name="volver" value="/?vista={{ vista }}&q={{ q }}&orden={{ orden }}">
+        <button class="btn small" name="estado" value="interesante">Me interesa</button>
+        <button class="btn ghost small" name="estado" value="descartada">Descartar</button>
+      </form>
+      {% endif %}
+    </div>
+  </li>
+{% endfor %}
+</ul>
+{% endblock %}

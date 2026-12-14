@@ -1,0 +1,26 @@
+<!doctype html><html><body><div id="form">
+<div class="ashby-application-form-autofill-pane"><input type="file"><button type="submit">Upload file</button></div>
+<div class="ashby-application-form-field-entry"><label class="_required_x ashby-application-form-question-title" for="_systemfield_name">Legal Name</label><input id="_systemfield_name" name="_systemfield_name" required type="text"></div>
+<div class="ashby-application-form-field-entry"><label class="_required_x ashby-application-form-question-title" for="_systemfield_email">Email</label><input id="_systemfield_email" name="_systemfield_email" required type="email"></div>
+<div class="ashby-application-form-field-entry"><label class="_required_x ashby-application-form-question-title" for="_systemfield_resume">Resume</label><input id="_systemfield_resume" type="file" style="display:none"><button type="submit">Upload File</button></div>
+<div class="ashby-application-form-field-entry"><label class="_required_x ashby-application-form-question-title">Where are you currently located?</label><input role="combobox" type="text" id="loc"><div id="locopts"></div></div>
+<div class="ashby-application-form-field-entry"><label class="_required_x ashby-application-form-question-title">Are you authorized to work in the country where the job is located?</label><div class="ashby-application-form-question-description"><p>Zurich</p></div><div><button type="submit" class="_option_">Yes</button><button type="submit" class="_option_">No</button><input type="checkbox" name="auth" style="display:none"></div></div>
+<div class="ashby-application-form-field-entry"><label class="ashby-application-form-question-title" for="extra">Additional Information</label><textarea id="extra" name="extra"></textarea></div>
+<div class="ashby-application-form-field-entry"><label><input type="checkbox" name="confirm" id="c1"> I confirm I have read the above.</label></div>
+<textarea name="g-recaptcha-response" class="g-recaptcha-response" style="display:none"></textarea>
+<button type="submit" id="go" class="_primary_">Submit Application</button>
+<p id="err" class="error"></p></div>
+<script>
+const st = {};
+document.querySelectorAll('button._option_').forEach(b => b.onclick = () => st.auth = b.innerText);
+const loc = document.getElementById('loc');
+loc.oninput = () => { document.getElementById('locopts').innerHTML = loc.value ? `<div role="option">${loc.value}, Spain</div><div role="option">Other</div>` : ''; };
+document.getElementById('locopts').onclick = e => { st.loc = e.target.innerText; document.getElementById('locopts').innerHTML = ''; };
+document.getElementById('go').onclick = () => {
+  const name = document.getElementById('_systemfield_name').value, file = document.getElementById('_systemfield_resume').files[0];
+  if (!name || !file || !st.auth || !st.loc) { document.getElementById('err').innerText = 'This field is required'; return; }
+  window.__sent = { name, email: document.getElementById('_systemfield_email').value, file: file.name, auth: st.auth, loc: st.loc,
+                    extra: document.getElementById('extra').value, confirm: document.getElementById('c1').checked };
+  document.body.innerHTML = '<h1>Your application was successfully submitted.</h1><pre id="sent">' + JSON.stringify(window.__sent) + '</pre>';
+};
+</script></body></html>

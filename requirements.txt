@@ -1,0 +1,13 @@
+anthropic>=2.14
+httpx2
+beautifulsoup4
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+pyyaml
+python-dotenv
+pydantic>=2
+pytest
+markdown
+playwright

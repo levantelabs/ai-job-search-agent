@@ -1,0 +1,28 @@
+<!doctype html><html><body><form id="f" onsubmit="return false"><ul>
+<li class="application-question"><label><div class="application-label">Resume/CV<span class="required">✱</span></div><div class="application-field"><input id="resume-upload-input" name="resume" type="file" style="opacity:0"></div></label></li>
+<li class="application-question"><label><div class="application-label">Full name<span class="required">✱</span></div><div class="application-field"><input name="name" type="text" required></div></label></li>
+<li class="application-question"><label><div class="application-label">Email<span class="required">✱</span></div><div class="application-field"><input name="email" type="email" required></div></label></li>
+<li class="application-question"><label><div class="application-label">Current location <span class="required">✱</span></div><div class="application-field"><input class="location-input" id="location-input" name="location" type="text" required><div class="dropdown-container"><div class="dropdown-results"></div></div></div></label></li>
+<li class="application-question"><label><div class="application-label">LinkedIn URL</div><div class="application-field"><input name="urls[LinkedIn]" type="text"></div></label></li>
+</ul>
+<div><div class="application-label"><div class="text">Are you legally authorized to work in the country for which you are applying?<span class="required">✱</span></div></div>
+ <div class="application-field required-field"><ul><li><label><input type="radio" name="cards[a][field0]" value="Yes" required><span>Yes</span></label></li><li><label><input type="radio" name="cards[a][field0]" value="No" required><span>No</span></label></li></ul></div></div>
+<div><div class="application-label"><div class="text">How did you hear about us?<span class="required">✱</span></div></div>
+ <div class="application-field"><select name="cards[b][field0]" required><option value="">Select...</option><option>LinkedIn</option><option>Friend or Family</option><option>Other</option></select></div></div>
+<div><div class="application-label"><div class="text">Gender</div></div>
+ <div class="application-field"><select name="eeo[gender]"><option value="">Select...</option><option>Male</option><option>Female</option><option>Decline to self-identify</option></select></div></div>
+<li class="application-question"><div class="application-label">Additional information</div><div class="application-field"><textarea name="comments"></textarea></div></li>
+<label><input type="checkbox" name="consent[marketing]"> Acme has my consent to contact me about future job opportunities.</label>
+<button type="button" id="btn-submit">Submit application</button><p id="err"></p></form>
+<script>
+const li = document.getElementById('location-input'), dr = document.querySelector('.dropdown-results'); let loc = '';
+li.oninput = () => { dr.innerHTML = li.value ? `<div>${li.value}, Community of Madrid, Spain</div>` : ''; };
+dr.onclick = e => { loc = e.target.innerText; li.value = loc; dr.innerHTML = ''; };
+document.getElementById('btn-submit').onclick = () => {
+  const d = Object.fromEntries(new FormData(document.getElementById('f')).entries());
+  if (!d.name || !d['cards[a][field0]'] || !d['cards[b][field0]'] || !loc || !d.resume.name) { document.getElementById('err').innerHTML = '<span class="error">Please fill out this field</span>'; return; }
+  d.resume = d.resume.name; d.loc = loc; window.__sent = d;
+  history.pushState({}, '', '?thanks=1');
+  document.body.innerHTML = '<h1>Application submitted!</h1><pre id="sent">' + JSON.stringify(d) + '</pre>';
+};
+</script></body></html>
