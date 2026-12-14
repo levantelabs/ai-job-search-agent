@@ -1,0 +1,40 @@
+# Preferencias de búsqueda (plantilla)
+# Copia este fichero a perfil/preferencias.yaml (lo hace /empezar por ti). Está ignorado por git.
+# Los valores de abajo son un ejemplo ficticio: una analista de datos que busca trabajo en Lisboa.
+
+puestos_objetivo:            # títulos de puesto que te interesan, del más al menos preferido
+  - Data Analyst
+  - Analytics Engineer
+  - Business Intelligence Analyst
+
+seniority: mid-senior        # junior | mid | mid-senior | senior | lead | director
+
+ubicaciones:                 # países o ciudades donde quieres trabajar
+  - Portugal
+  - Lisboa
+ubicaciones_prioritarias:    # opcional: van primero en la cola de envío
+  - Lisboa
+
+modalidad:
+  - hibrido                  # presencial | hibrido | remoto
+  - remoto
+remoto_desde: Europa         # desde dónde puedes trabajar en remoto (país o región)
+
+salario:
+  minimo: 40000              # bruto anual; deja vacío si no quieres filtrar
+  moneda: EUR
+
+idiomas_trabajo:             # idiomas en los que puedes trabajar
+  - ingles
+  - portugues
+
+sectores_o_empresas_preferidas:
+  - fintech
+  - salud digital
+
+no_quiero:
+  ubicaciones: [Alemania]    # países o ciudades que descartas
+  titulos: [intern, becario, prácticas]   # palabras que descartan una oferta si salen en el título
+  tipos_de_empresa: [consultoras de staffing]
+
+disponibilidad: "Incorporación en 1 mes"   # cuándo podrías empezar

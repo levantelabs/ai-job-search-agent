@@ -1,6 +1,6 @@
 # Perfil del candidato (plantilla)
 
-Copia este fichero a `perfil/perfil.md` y rellénalo. Claude lo usa para puntuar ofertas y para
+Lo normal es ejecutar `/empezar` en Claude Code, que lo escribe a partir de tu CV y tus respuestas. Si no usas Claude Code, copia este fichero a `perfil/perfil.md` y rellénalo. Claude lo usa para puntuar ofertas y para
 adaptar tu CV y tus cartas. Solo usará hechos que aparezcan aquí, así que cuanto más concreto
 (cifras, tamaño de equipos, tecnologías, resultados), mejores serán las notas y los documentos.
 

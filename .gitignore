@@ -8,3 +8,4 @@ __pycache__/
 data/
 perfil/*
 !perfil/perfil.example.md
+!perfil/preferencias.example.yaml
