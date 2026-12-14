@@ -218,3 +218,7 @@ y tu historial de candidaturas no se suben al repo.
 ```powershell
 .venv\Scripts\python -m pytest
 ```
+
+## Licencia
+
+[MIT](LICENSE).

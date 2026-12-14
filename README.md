@@ -243,6 +243,10 @@ and your application history are not uploaded to the repo.
 
 **Does it solve CAPTCHAs?** No. If one appears, the tool waits for you to solve it in the browser window.
 
+## License
+
+[MIT](LICENSE).
+
 ---
 
 Built by levantelabs. Small things, well made.
